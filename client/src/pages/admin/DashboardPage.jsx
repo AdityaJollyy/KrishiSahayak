@@ -2,26 +2,21 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllUsers } from "../../redux/slices/userSlice";
-import { getCategories } from "../../redux/slices/categorySlice";
 import { getProducts } from "../../redux/slices/productSlice";
 import Loader from "../../components/Loader";
-import { FaUsers, FaList, FaBox, FaUserCheck } from "react-icons/fa6";
+import { FaUsers, FaBox, FaUserCheck } from "react-icons/fa6";
 import { GiFarmer } from "react-icons/gi";
 
 const DashboardPage = () => {
   const dispatch = useDispatch();
 
   const { users, loading: usersLoading } = useSelector((state) => state.users);
-  const { categories, loading: categoriesLoading } = useSelector(
-    (state) => state.categories
-  );
   const { products, loading: productsLoading } = useSelector(
     (state) => state.products
   );
 
   useEffect(() => {
     dispatch(getAllUsers());
-    dispatch(getCategories());
     dispatch(getProducts());
   }, [dispatch]);
 
@@ -33,7 +28,7 @@ const DashboardPage = () => {
     admins: users.filter((u) => u.role === "admin").length,
   };
 
-  if (usersLoading || categoriesLoading || productsLoading) {
+  if (usersLoading || productsLoading) {
     return <Loader />;
   }
 
@@ -41,7 +36,7 @@ const DashboardPage = () => {
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="glass p-6 rounded-xl">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Total Users</h3>
@@ -55,20 +50,6 @@ const DashboardPage = () => {
             className="text-green-500 hover:text-green-700 text-sm mt-2 inline-block"
           >
             Manage Users
-          </Link>
-        </div>
-
-        <div className="glass p-6 rounded-xl">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Categories</h3>
-            <FaList className="text-purple-500 text-xl" />
-          </div>
-          <p className="text-3xl font-bold">{categories.length}</p>
-          <Link
-            to="/admin/categories"
-            className="text-green-500 hover:text-green-700 text-sm mt-2 inline-block"
-          >
-            Manage Categories
           </Link>
         </div>
 

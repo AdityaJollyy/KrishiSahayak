@@ -53,8 +53,7 @@ exports.getAllProducts = async (req, res) => {
     query.isActive = true;
 
     const products = await Product.find(query)
-      .populate("farmer", "name")
-      .populate("category", "name");
+      .populate("farmer", "name");
 
     res.json({
       success: true,
@@ -78,8 +77,7 @@ exports.getProduct = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid product ID" });
     }
     const product = await Product.findById(req.params.id)
-      .populate("farmer", "name")
-      .populate("category", "name");
+      .populate("farmer", "name");
 
     if (!product) {
       return res
@@ -217,10 +215,7 @@ exports.deleteProduct = async (req, res) => {
 // @access  Private (Farmer only)
 exports.getFarmerProducts = async (req, res) => {
   try {
-    const products = await Product.find({ farmer: req.user._id }).populate(
-      "category",
-      "name"
-    );
+    const products = await Product.find({ farmer: req.user._id });
 
     res.json({
       success: true,

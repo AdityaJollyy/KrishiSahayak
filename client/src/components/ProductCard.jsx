@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { placeholder } from "../assets";
 import { filterValidImageUrls } from "../utils/imageCleanup";
+import { getCategoryName } from "../utils/farmingCategories";
 
 const ProductCard = ({ product }) => {
   const handleImageError = (e) => {
@@ -45,7 +46,7 @@ const ProductCard = ({ product }) => {
       <div className="p-4">
         <h3 className="text-lg font-semibold mb-1 truncate">{product.name}</h3>
         <p className="text-gray-500 text-sm mb-2">
-          {product.category?.name || "General"}
+          {getCategoryName(product.category?._id || product.category) || "General"}
         </p>
 
         {/* Farmer Information */}

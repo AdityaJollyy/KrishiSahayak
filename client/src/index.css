@@ -306,3 +306,46 @@ textarea::-webkit-scrollbar {
     overflow: auto;
   }
 }
+
+/* Category select dropdown styling */
+select#category {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+}
+
+/* Ensure dropdown opens downward and scrolls if needed */
+select#category option {
+  padding: 8px 12px;
+  line-height: 1.5;
+}
+
+/* Firefox specific fix for dropdown positioning */
+@-moz-document url-prefix() {
+  select#category {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f3f4f6;
+  }
+}
+
+/* Webkit browsers (Chrome, Safari, Edge) */
+select#category::-webkit-scrollbar {
+  width: 8px;
+}
+
+select#category::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+select#category::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+select#category::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

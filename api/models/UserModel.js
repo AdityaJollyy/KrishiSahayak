@@ -62,48 +62,6 @@ const UserSchema = new mongoose.Schema(
         default: false,
       },
     },
-    savedAddresses: [{
-      name: {
-        type: String,
-        default: "Delivery Address"
-      },
-      street: String,
-      city: String,
-      state: String,
-      zipCode: String,
-      coordinates: {
-        lat: {
-          type: Number,
-          validate: {
-            validator: function (v) {
-              return v >= -90 && v <= 90;
-            },
-            message: 'Latitude must be between -90 and 90 degrees'
-          }
-        },
-        lng: {
-          type: Number,
-          validate: {
-            validator: function (v) {
-              return v >= -180 && v <= 180;
-            },
-            message: 'Longitude must be between -180 and 180 degrees'
-          }
-        }
-      },
-      locationDetected: {
-        type: Boolean,
-        default: false,
-      },
-      isDefault: {
-        type: Boolean,
-        default: false,
-      },
-      createdAt: {
-        type: Date,
-        default: Date.now,
-      }
-    }],
     preferredLanguage: {
       type: String,
       enum: ["en", "hi", "bn", "te", "mr", "ta", "gu", "kn", "ml", "pa", "or", "as", "ur"],

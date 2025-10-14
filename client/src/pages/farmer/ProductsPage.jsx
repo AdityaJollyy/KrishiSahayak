@@ -12,10 +12,10 @@ import {
   FaTrash,
   FaSearch,
   FaBox,
-  FaEye,
 } from "react-icons/fa";
 import { filterValidImageUrls } from "../../utils/imageCleanup";
 import { isValidObjectId } from "../../utils/objectId";
+import { getCategoryName } from "../../utils/farmingCategories";
 
 const ProductsPage = () => {
   const dispatch = useDispatch();
@@ -178,10 +178,12 @@ const ProductsPage = () => {
                         <div className="font-medium text-gray-900">
                           {product.name}
                         </div>
-                        <div className="text-sm text-gray-500 truncate max-w-xs">
-                          {product.description.substring(0, 50)}
-                          {product.description.length > 50 ? "..." : ""}
-                        </div>
+                        {product.description && (
+                          <div className="text-sm text-gray-500 truncate max-w-xs">
+                            {product.description.substring(0, 50)}
+                            {product.description.length > 50 ? "..." : ""}
+                          </div>
+                        )}
                       </div>
                     </div>
                     </td>
@@ -204,7 +206,7 @@ const ProductsPage = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <div className="text-sm text-gray-900">
-                        {product.category?.name || "General"}
+                        {getCategoryName(product.category?._id || product.category) || "General"}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
@@ -219,13 +221,6 @@ const ProductsPage = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex justify-end space-x-2">
-                        <Link
-                          to={`/products/${product._id}`}
-                          className="text-blue-600 hover:text-blue-900"
-                          title="View"
-                        >
-                          <FaEye />
-                        </Link>
                         <Link
                           to={`/farmer/products/edit/${product._id}`}
                           className="text-green-600 hover:text-green-900"

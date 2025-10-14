@@ -15,7 +15,6 @@ import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import BusinessHoursSetup from "./pages/BusinessHoursSetup";
 import NotFoundPage from "./pages/NotFoundPage";
 
 // Protected Pages
@@ -32,7 +31,6 @@ import FarmerAiAssistantPage from "./pages/farmer/AiAssistantPage";
 // Admin Pages
 import AdminDashboardPage from "./pages/admin/DashboardPage";
 import AdminUsersPage from "./pages/admin/UsersPage";
-import AdminCategoriesPage from "./pages/admin/CategoriesPage";
 
 function App() {
   const dispatch = useDispatch();
@@ -66,7 +64,6 @@ function App() {
 
           {/* Farmer Routes */}
           <Route element={<FarmerRoute />}>
-            <Route path="business-hours-setup" element={<BusinessHoursSetup />} />
             <Route path="farmer/dashboard" element={<FarmerDashboardPage />} />
             <Route path="farmer/products" element={<FarmerProductsPage />} />
             <Route
@@ -85,7 +82,6 @@ function App() {
           <Route element={<AdminRoute />}>
             <Route path="admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="admin/users" element={<AdminUsersPage />} />
-            <Route path="admin/categories" element={<AdminCategoriesPage />} />
           </Route>
 
           {/* 404 Route */}

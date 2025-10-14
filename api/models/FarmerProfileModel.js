@@ -16,22 +16,12 @@ const FarmerProfileSchema = new mongoose.Schema(
       type: String,
       required: [true, "Please add a description"],
     },
-    farmImages: [String],
     farmingPractices: [String],
     establishedYear: Number,
     socialMedia: {
       facebook: String,
       instagram: String,
       twitter: String,
-    },
-    businessHours: {
-      monday: { open: String, close: String, closed: { type: Boolean, default: false } },
-      tuesday: { open: String, close: String, closed: { type: Boolean, default: false } },
-      wednesday: { open: String, close: String, closed: { type: Boolean, default: false } },
-      thursday: { open: String, close: String, closed: { type: Boolean, default: false } },
-      friday: { open: String, close: String, closed: { type: Boolean, default: false } },
-      saturday: { open: String, close: String, closed: { type: Boolean, default: false } },
-      sunday: { open: String, close: String, closed: { type: Boolean, default: false } },
     },
     farmLocation: {
       coordinates: {

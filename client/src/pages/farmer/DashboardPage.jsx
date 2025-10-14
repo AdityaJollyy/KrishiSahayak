@@ -9,6 +9,7 @@ import {
   FaPlus,
   FaRobot,
 } from "react-icons/fa";
+import { getCategoryName } from "../../utils/farmingCategories";
 
 const DashboardPage = () => {
   const dispatch = useDispatch();
@@ -103,14 +104,14 @@ const DashboardPage = () => {
                   <tr key={product._id} className="border-b border-gray-200">
                     <td className="py-3">
                       <Link
-                        to={`/products/${product._id}`}
+                        to={`/farmer/products/edit/${product._id}`}
                         className="text-green-500 hover:text-green-700"
                       >
                         {product.name}
                       </Link>
                     </td>
                     <td className="text-center py-3">
-                      {product.category ? product.category.name : "-"}
+                      {getCategoryName(product.category?._id || product.category) || "-"}
                     </td>
                     <td className="text-center py-3">
                       ₨{product.price.toFixed(2)}

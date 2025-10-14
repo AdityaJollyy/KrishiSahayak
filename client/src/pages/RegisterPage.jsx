@@ -45,7 +45,7 @@ const RegisterPage = () => {
       if (user?.role === "admin") {
         navigate("/admin/dashboard");
       } else if (user?.role === "farmer") {
-        navigate("/business-hours-setup");
+        navigate("/farmer/dashboard");
       } else {
         navigate("/");
       }
@@ -266,7 +266,7 @@ const RegisterPage = () => {
                   <span className="font-semibold text-green-700">Registering as:</span> Farmer
                 </p>
                 <p className="text-xs text-gray-600 mt-1">
-                  Krishi Sahayak is your complete farming assistant - manage products, get AI-powered advice, track orders, and access farming resources
+                  Krishi Sahayak is your complete farming assistant - manage products and get AI-powered advice
                 </p>
               </div>
             </div>

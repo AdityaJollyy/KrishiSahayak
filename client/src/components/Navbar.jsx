@@ -10,7 +10,6 @@ import {
   FaUser,
   FaSignOutAlt,
 } from "react-icons/fa";
-import NotificationBell from "./NotificationBell";
 import LanguageSelector from "./LanguageSelector";
 
 const Navbar = () => {
@@ -62,10 +61,6 @@ const Navbar = () => {
             >
               {t('navbar.about')}
             </Link>
-
-            {isAuthenticated && user?.role === "farmer" && (
-              <NotificationBell />
-            )}
 
             {isAuthenticated ? (
               <div className="relative">
