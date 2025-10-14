@@ -20,16 +20,12 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 // Protected Pages
 import ProfilePage from "./pages/ProfilePage";
-import MessagesPage from "./pages/MessagesPage";
-import ConversationPage from "./pages/ConversationPage";
 
 // Farmer Pages
 import FarmerDashboardPage from "./pages/farmer/DashboardPage";
-import FarmerVerificationPage from "./pages/farmer/VerificationPage";
 import FarmerProductsPage from "./pages/farmer/ProductsPage";
 import FarmerAddProductPage from "./pages/farmer/AddProductPage";
 import FarmerEditProductPage from "./pages/farmer/EditProductPage";
-import FarmerOrdersPage from "./pages/farmer/OrdersPage";
 import FarmerProfilePage from "./pages/farmer/ProfilePage";
 import FarmerAiAssistantPage from "./pages/farmer/AiAssistantPage";
 
@@ -37,7 +33,6 @@ import FarmerAiAssistantPage from "./pages/farmer/AiAssistantPage";
 import AdminDashboardPage from "./pages/admin/DashboardPage";
 import AdminUsersPage from "./pages/admin/UsersPage";
 import AdminCategoriesPage from "./pages/admin/CategoriesPage";
-import AdminOrdersPage from "./pages/admin/OrdersPage";
 
 function App() {
   const dispatch = useDispatch();
@@ -67,15 +62,12 @@ function App() {
           {/* Protected Routes */}
           <Route element={<PrivateRoute />}>
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="messages" element={<MessagesPage />} />
-            <Route path="messages/:userId" element={<ConversationPage />} />
           </Route>
 
           {/* Farmer Routes */}
           <Route element={<FarmerRoute />}>
             <Route path="business-hours-setup" element={<BusinessHoursSetup />} />
             <Route path="farmer/dashboard" element={<FarmerDashboardPage />} />
-            <Route path="farmer/verification" element={<FarmerVerificationPage />} />
             <Route path="farmer/products" element={<FarmerProductsPage />} />
             <Route
               path="farmer/products/add"
@@ -85,7 +77,6 @@ function App() {
               path="farmer/products/edit/:id"
               element={<FarmerEditProductPage />}
             />
-            <Route path="farmer/orders" element={<FarmerOrdersPage />} />
             <Route path="farmer/profile" element={<FarmerProfilePage />} />
             <Route path="farmer/ai-assistant" element={<FarmerAiAssistantPage />} />
           </Route>
@@ -95,7 +86,6 @@ function App() {
             <Route path="admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="admin/users" element={<AdminUsersPage />} />
             <Route path="admin/categories" element={<AdminCategoriesPage />} />
-            <Route path="admin/orders" element={<AdminOrdersPage />} />
           </Route>
 
           {/* 404 Route */}

@@ -2,11 +2,8 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { updateProfile } from "../redux/slices/authSlice";
 import { updateFarmerProfile, getMyFarmerProfile, getAllFarmers, clearSuccessState } from "../redux/slices/farmerSlice";
-import { getVerificationStatus } from "../redux/slices/verificationSlice";
 import Loader from "../components/Loader";
 import LocationDetector from "../components/LocationDetector";
-import VerificationBadge from "../components/VerificationBadge";
-import FarmerVerificationModal from "../components/FarmerVerificationModal";
 import {
   FaUser,
   FaEnvelope,
@@ -17,7 +14,6 @@ import {
   FaUpload,
   FaTimes,
   FaCheckCircle,
-  FaShieldAlt,
 } from "react-icons/fa";
 import UploadProgress from "../components/UploadProgress";
 import { toast } from "react-toastify";
@@ -30,8 +26,6 @@ const ProfilePage = () => {
     loading: farmerLoading,
     success: farmerSuccess,
   } = useSelector((state) => state.farmers);
-  const { isVerified, loading: verificationLoading } = useSelector((state) => state.verification);
-  const [showVerificationModal, setShowVerificationModal] = useState(false);
 
   const [userForm, setUserForm] = useState({
     name: "",
@@ -103,7 +97,6 @@ const ProfilePage = () => {
   useEffect(() => {
     if (user?.role === "farmer") {
       dispatch(getMyFarmerProfile());
-      dispatch(getVerificationStatus());
     }
   }, [dispatch, user?.role]);
 
@@ -619,15 +612,6 @@ const ProfilePage = () => {
             >
               {"Farm Profile"}
             </button>
-            <button
-              className={`py-2 px-4 font-medium ${activeTab === "verification"
-                ? "text-green-500 border-b-2 border-green-500"
-                : "text-gray-500"
-                }`}
-              onClick={() => setActiveTab("verification")}
-            >
-              {"Verification"}
-            </button>
           </>
         )}
       </div>
@@ -636,14 +620,6 @@ const ProfilePage = () => {
         <div className="glass p-6 rounded-xl">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-semibold">General Information</h2>
-            {user?.role === "farmer" && (
-              <VerificationBadge
-                isVerified={isVerified}
-                size="md"
-                style="badge"
-                showText={true}
-              />
-            )}
           </div>
 
           <form onSubmit={handleUserSubmit}>
@@ -867,43 +843,6 @@ const ProfilePage = () => {
 
       {activeTab === "farm" && user?.role === "farmer" && (
         <div className="space-y-6">
-          {/* Verification Prompt */}
-          {!isVerified && !verificationLoading && (
-            <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-xl p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                    <FaShieldAlt className="text-blue-600 text-xl" />
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-blue-800 mb-2">
-                    Complete Your Verification
-                  </h3>
-                  <p className="text-blue-700 mb-4">
-                    Get verified to build trust with consumers and unlock premium features.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <button
-                      onClick={() => setShowVerificationModal(true)}
-                      className="inline-flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors font-medium"
-                    >
-                      <FaShieldAlt />
-                      Get Verified Now
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("verification")}
-                      className="inline-flex items-center gap-2 text-blue-700 border border-blue-300 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors"
-                    >
-                      <FaCheckCircle />
-                      Learn More
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div className="glass p-6 rounded-xl">
             <h2 className="text-xl font-semibold mb-6">Farm Profile</h2>
 
@@ -1285,121 +1224,6 @@ const ProfilePage = () => {
           </div>
         </div>
       )}
-
-      {activeTab === "verification" && user?.role === "farmer" && (
-        <div className="glass p-6 rounded-xl">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold">Farmer Verification</h2>
-            <VerificationBadge
-              isVerified={isVerified}
-              size="md"
-              style="badge"
-              showText={true}
-            />
-          </div>
-
-          {isVerified ? (
-            <div className="text-center py-8">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
-                <FaCheckCircle className="text-green-500 text-3xl" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Verification Complete!
-              </h3>
-              <p className="text-gray-600 mb-6">
-                Your farmer account has been verified. Consumers will see a verification badge on your profile and products.
-              </p>
-              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                <h4 className="font-medium text-green-800 mb-2">Benefits of Verification:</h4>
-                <ul className="text-sm text-green-700 space-y-1">
-                  <li>• Enhanced trust with consumers</li>
-                  <li>• Priority in search results</li>
-                  <li>• Access to premium features</li>
-                  <li>• Higher conversion rates</li>
-                </ul>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="text-center py-6">
-                <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-4">
-                  <FaShieldAlt className="text-gray-400 text-3xl" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Get Verified Now
-                </h3>
-                <p className="text-gray-600 mb-6">
-                  Verify your farmer account to build trust with consumers and unlock premium features.
-                </p>
-              </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                <h4 className="font-medium text-blue-800 mb-3">Verification Process:</h4>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                      <span className="text-blue-600 text-sm font-medium">1</span>
-                    </div>
-                    <div className="text-sm text-blue-800">
-                      <p className="font-medium">Government Data Verification</p>
-                      <p>Enter your Aadhar-linked mobile number and last 4 digits of Aadhar</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                      <span className="text-blue-600 text-sm font-medium">2</span>
-                    </div>
-                    <div className="text-sm text-blue-800">
-                      <p className="font-medium">Instant Verification</p>
-                      <p>If found in government records, you'll be verified instantly</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                      <span className="text-blue-600 text-sm font-medium">3</span>
-                    </div>
-                    <div className="text-sm text-blue-800">
-                      <p className="font-medium">Manual Verification (if needed)</p>
-                      <p>Upload documents for manual review if automatic verification fails</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-center">
-                <button
-                  onClick={() => setShowVerificationModal(true)}
-                  className="btn btn-primary inline-flex items-center gap-2"
-                >
-                  <FaShieldAlt />
-                  Start Verification Process
-                </button>
-              </div>
-
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                <h4 className="font-medium text-yellow-800 mb-2">Why Verify?</h4>
-                <ul className="text-sm text-yellow-700 space-y-1">
-                  <li>• Build consumer trust with verified badge</li>
-                  <li>• Higher visibility in search results</li>
-                  <li>• Access to premium seller tools</li>
-                  <li>• Better conversion rates on listings</li>
-                </ul>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Verification Modal */}
-      <FarmerVerificationModal
-        isOpen={showVerificationModal}
-        onClose={() => setShowVerificationModal(false)}
-        onVerificationSuccess={() => {
-          setShowVerificationModal(false);
-          dispatch(getVerificationStatus());
-          dispatch(getMyFarmerProfile());
-        }}
-      />
     </div>
   );
 };

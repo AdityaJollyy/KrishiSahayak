@@ -17,12 +17,8 @@ const NotificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["order_accepted", "order_rejected", "delivery_finalized", "order_completed", "order_cancelled", "other"],
+      enum: ["product_update", "system_notification", "other"],
       default: "other",
-    },
-    relatedOrder: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Order",
     },
     isRead: {
       type: Boolean,

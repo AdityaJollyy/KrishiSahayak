@@ -32,7 +32,7 @@ Empowering every farmer with intelligent technology, fostering agricultural grow
 - **Real-time Messaging** — Direct farmer communication with message history
 - **Voice Features** — Voice input/output with customizable settings and language-specific synthesis
 - **Multilingual Support** — 11+ Indian languages with automatic translation
-- **Notification System** — Real-time updates for orders, messages, verification status, and system events
+- **Notification System** — Real-time updates for orders, messages, and system events
 
 ### 🚚 **Flexible Fulfillment**
 
@@ -42,12 +42,11 @@ Empowering every farmer with intelligent technology, fostering agricultural grow
 - **Smart Scheduling** — Time-slot based pickup system with availability validation
 - **Delivery Zones** — Geographic area management for delivery services
 
-### 🔐 **Security & Verification**
+### 🔐 **Security**
 
-- **OTP-based Authentication** — Twilio-powered SMS verification for secure login
-- **Farmer Verification** — Government data integration with mock system for authenticity
 - **JWT Security** — Secure token-based authentication with role-based access control
-- **Verified Badges** — Trust indicators for verified farmers and authentic products
+- **Password Encryption** — Industry-standard bcrypt hashing for user credentials
+- **Protected Routes** — Role-based access control for farmers and admins
 
 ### 🌍 **Location Intelligence**
 
@@ -82,7 +81,6 @@ Empowering every farmer with intelligent technology, fostering agricultural grow
 - **MongoDB** with Mongoose ODM for data modeling
 - **JWT** for authentication and session management
 - **Cloudinary** for image storage and optimization
-- **Twilio** for SMS and OTP services
 
 ### **AI & Voice Technologies**
 
@@ -159,12 +157,9 @@ Before setting up the project, please read the following documentation files:
 
 1. **[Setup Instructions](./docs/setup-instructions.md)** - Complete installation and configuration guide
 2. **[MongoDB Setup](./docs/mongodb-setup-instructions.md)** - Database configuration and mock data seeding
-3. **[Twilio Setup Guide](./docs/twilio-setup-guide.md)** - SMS and OTP service configuration
-4. **[Mock Government Data](./docs/mock-government-data.md)** - Farmer verification testing guide
 
 ### Key Configuration Notes
 
-- **Twilio Testing**: Replace one mock data entry with your phone number to test SMS functionality
 - **Database**: Can use local MongoDB or MongoDB Atlas (recommended)
 - **AI Features**: Requires Google Gemini API key for full AI assistant functionality
 - **Image Upload**: Requires Cloudinary configuration for product image storage
@@ -175,7 +170,6 @@ Before setting up the project, please read the following documentation files:
 
 ### For Farmers
 
-- **Verification & Trust Building** - Get verified through government data integration
 - **Product Management** - List products with detailed descriptions, pricing, and fulfillment options
 - **Order Processing** - Manage incoming orders with flexible delivery/pickup scheduling
 - **AI-Powered Assistance** - Get farming advice, manage inventory through voice commands
@@ -183,7 +177,7 @@ Before setting up the project, please read the following documentation files:
 
 ### For Platform Administrators
 
-- **User Management** - Oversee farmer verification and user activities
+- **User Management** - Oversee user activities and manage platform operations
 - **Content Moderation** - Manage products, categories, and platform quality
 - **Analytics & Insights** - Monitor platform performance and user engagement
 - **System Configuration** - Manage notifications, categories, and platform settings

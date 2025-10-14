@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { placeholder } from "../assets";
 import { filterValidImageUrls } from "../utils/imageCleanup";
-import VerificationBadge from "./VerificationBadge";
 
 const ProductCard = ({ product }) => {
   const handleImageError = (e) => {
@@ -49,15 +48,10 @@ const ProductCard = ({ product }) => {
           {product.category?.name || "General"}
         </p>
 
-        {/* Farmer Information with Verification */}
+        {/* Farmer Information */}
         {product.farmer && (
           <div className="flex items-center gap-2 mb-3 text-sm text-gray-600">
             <span>by {product.farmer.name}</span>
-            <VerificationBadge
-              isVerified={product.farmer.farmerProfile?.isVerified || false}
-              size="xs"
-              style="icon"
-            />
           </div>
         )}
 

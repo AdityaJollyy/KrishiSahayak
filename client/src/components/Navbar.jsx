@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { logout } from "../redux/slices/authSlice";
-import { getFarmerOrders } from "../redux/slices/orderSlice";
-import { getVerificationStatus } from "../redux/slices/verificationSlice";
 import {
   FaLeaf,
   FaBars,
@@ -14,7 +12,6 @@ import {
 } from "react-icons/fa";
 import NotificationBell from "./NotificationBell";
 import LanguageSelector from "./LanguageSelector";
-import VerificationBadge from "./VerificationBadge";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -25,27 +22,6 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const { isAuthenticated, user } = useSelector((state) => state.auth);
-  const { farmerOrders } = useSelector((state) => state.orders);
-  const { isVerified } = useSelector((state) => state.verification);
-
-  // Auto-refresh farmer orders every 30 seconds
-  useEffect(() => {
-    if (isAuthenticated && user?.role === "farmer") {
-      // Fetch orders on mount only
-      dispatch(getFarmerOrders());
-      dispatch(getVerificationStatus());
-    }
-  }, [dispatch, isAuthenticated, user?.role]);
-
-  // Calculate pending orders for farmers
-  const pendingOrdersCount = user?.role === "farmer"
-    ? farmerOrders.filter(order =>
-      order.status === "pending" ||
-      (order.status === "accepted" &&
-        order.deliveryDetails &&
-        !order.deliveryDetails.isDateFinalized)
-    ).length
-    : 0;
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -88,17 +64,7 @@ const Navbar = () => {
             </Link>
 
             {isAuthenticated && user?.role === "farmer" && (
-              <>
-                <Link to="/farmer/orders" className="relative flex items-center">
-                  <span className="text-gray-700 hover:text-green-500 transition-colors font-medium">{t('navbar.orders')}</span>
-                  {pendingOrdersCount > 0 && (
-                    <span className="ml-1 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                      {pendingOrdersCount}
-                    </span>
-                  )}
-                </Link>
-                <NotificationBell />
-              </>
+              <NotificationBell />
             )}
 
             {isAuthenticated ? (
@@ -111,13 +77,6 @@ const Navbar = () => {
                   <span className="font-medium">
                     {user?.name?.split(" ")[0]}
                   </span>
-                  {user?.role === "farmer" && (
-                    <VerificationBadge
-                      isVerified={isVerified}
-                      size="sm"
-                      style="icon"
-                    />
-                  )}
                 </button>
 
                 {isProfileOpen && (
@@ -160,18 +119,8 @@ const Navbar = () => {
                         >
                           {t('navbar.profile')}
                         </Link>
-
-                        {/* Orders link removed from dropdown as it's now in the navbar */}
                       </>
                     )}
-
-                    <Link
-                      to="/messages"
-                      className="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-500"
-                      onClick={() => setIsProfileOpen(false)}
-                    >
-                      {t('navbar.messages')}
-                    </Link>
 
                     <button
                       onClick={() => {
@@ -244,21 +193,6 @@ const Navbar = () => {
                 {t('navbar.about')}
               </Link>
 
-              {isAuthenticated && user?.role === "farmer" && (
-                <Link
-                  to="/farmer/orders"
-                  className="flex items-center space-x-2 text-gray-700 hover:text-green-500 transition-colors"
-                  onClick={toggleMenu}
-                >
-                  <span>{t('navbar.orders')}</span>
-                  {pendingOrdersCount > 0 && (
-                    <span className="bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                      {pendingOrdersCount}
-                    </span>
-                  )}
-                </Link>
-              )}
-
               {isAuthenticated ? (
                 <>
                   {user?.role === "admin" && (
@@ -296,14 +230,6 @@ const Navbar = () => {
                     onClick={toggleMenu}
                   >
                     {t('navbar.profile')}
-                  </Link>
-
-                  <Link
-                    to="/messages"
-                    className="text-gray-700 hover:text-green-500 transition-colors"
-                    onClick={toggleMenu}
-                  >
-                    {t('navbar.messages')}
                   </Link>
 
                   <button
