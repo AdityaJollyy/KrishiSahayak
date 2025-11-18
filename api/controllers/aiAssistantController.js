@@ -14,6 +14,97 @@ const client = new OpenAI({
     baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
 });
 
+// Product name translation map (English to Hindi)
+const productNameTranslations = {
+    // Vegetables
+    'tomato': 'टमाटर',
+    'potato': 'आलू',
+    'onion': 'प्याज',
+    'garlic': 'लहसुन',
+    'ginger': 'अदरक',
+    'chili': 'मिर्च',
+    'pepper': 'शिमला मिर्च',
+    'carrot': 'गाजर',
+    'cabbage': 'पत्ता गोभी',
+    'cauliflower': 'फूल गोभी',
+    'brinjal': 'बैंगन',
+    'eggplant': 'बैंगन',
+    'okra': 'भिंडी',
+    'spinach': 'पालक',
+    'cucumber': 'खीरा',
+    'pumpkin': 'कद्दू',
+    
+    // Fruits
+    'mango': 'आम',
+    'banana': 'केला',
+    'apple': 'सेब',
+    'orange': 'संतरा',
+    'grapes': 'अंगूर',
+    'papaya': 'पपीता',
+    'guava': 'अमरूद',
+    'watermelon': 'तरबूज',
+    'pomegranate': 'अनार',
+    
+    // Grains & Cereals
+    'wheat': 'गेहूं',
+    'rice': 'चावल',
+    'corn': 'मक्का',
+    'maize': 'मक्का',
+    'barley': 'जौ',
+    'millet': 'बाजरा',
+    'sorghum': 'ज्वार',
+    
+    // Pulses
+    'lentil': 'दाल',
+    'chickpea': 'चना',
+    'pigeon pea': 'अरहर',
+    'moong': 'मूंग',
+    'urad': 'उड़द',
+    
+    // Others
+    'sugarcane': 'गन्ना',
+    'cotton': 'कपास',
+    'jute': 'जूट',
+    
+    // Units
+    'kg': 'किलो',
+    'kilogram': 'किलोग्राम',
+    'quintal': 'क्विंटल',
+    'ton': 'टन',
+    'liter': 'लीटर',
+    'bag': 'बोरी',
+    'packet': 'पैकेट',
+    
+    // Farming terms
+    'fertilizer': 'उर्वरक',
+    'seed': 'बीज',
+    'pesticide': 'कीटनाशक',
+    'insecticide': 'कीटनाशक',
+    'fungicide': 'फफूंदनाशक',
+    'urea': 'यूरिया',
+    'stock': 'स्टॉक',
+    'inventory': 'भंडार',
+};
+
+/**
+ * Translate product names in response to Hindi
+ */
+function translateProductNames(text, language) {
+    if (language !== 'hi') return text;
+    
+    let translatedText = text;
+    
+    // Replace product names (case-insensitive)
+    Object.keys(productNameTranslations).forEach(englishWord => {
+        const hindiWord = productNameTranslations[englishWord];
+        // Use word boundaries to avoid partial replacements
+        const regex = new RegExp(`\\b${englishWord}\\b`, 'gi');
+        translatedText = translatedText.replace(regex, hindiWord);
+    });
+    
+    return translatedText;
+}
+
 /**
  * Get all products for a farmer from database
  */
@@ -23,7 +114,7 @@ async function getStock(userId, language = 'en') {
         
         if (!products || products.length === 0) {
             const noStockMsg = language === 'hi' 
-                ? 'Aapke paas abhi koi stock nahi hai.'
+                ? 'आपके पास अभी कोई स्टॉक नहीं है।'
                 : 'You currently have no stock.';
             return {
                 success: true,
@@ -41,12 +132,18 @@ async function getStock(userId, language = 'en') {
             price: p.price
         }));
         
-        const stockMessage = stockList
-            .map(item => `${item.name}: ${item.quantity} ${item.unit}`)
+        // Translate product names for Hindi
+        const translatedStockList = stockList.map(item => ({
+            ...item,
+            displayName: language === 'hi' ? translateProductNames(item.name, 'hi') : item.name
+        }));
+        
+        const stockMessage = translatedStockList
+            .map(item => `${item.displayName}: ${item.quantity} ${translateProductNames(item.unit, language)}`)
             .join(', ');
         
         const message = language === 'hi'
-            ? `Aapke paas ye items hain: ${stockMessage}`
+            ? `आपके पास ये चीजें हैं: ${stockMessage}`
             : `You have these items: ${stockMessage}`;
         
         return {
@@ -58,7 +155,7 @@ async function getStock(userId, language = 'en') {
     } catch (error) {
         console.error('Get stock error:', error);
         const errorMsg = language === 'hi'
-            ? `Stock dekhne mein error aaya: ${error.message}`
+            ? `स्टॉक देखने में त्रुटि आई: ${error.message}`
             : `Error viewing stock: ${error.message}`;
         return {
             success: false,
@@ -78,7 +175,7 @@ async function updateStock(userId, itemName, newQuantity, language = 'en') {
         
         if (isNaN(quantity) || quantity < 0) {
             const invalidMsg = language === 'hi'
-                ? `Invalid quantity: ${newQuantity}`
+                ? `अमान्य मात्रा: ${newQuantity}`
                 : `Invalid quantity: ${newQuantity}`;
             return {
                 success: false,
@@ -94,8 +191,9 @@ async function updateStock(userId, itemName, newQuantity, language = 'en') {
         });
         
         if (!product) {
+            const translatedItem = language === 'hi' ? translateProductNames(itemName, 'hi') : itemName;
             const notFoundMsg = language === 'hi'
-                ? `'${itemName}' aapke stock mein nahi mila.`
+                ? `'${translatedItem}' आपके स्टॉक में नहीं मिला।`
                 : `'${itemName}' not found in your stock.`;
             return {
                 success: false,
@@ -107,8 +205,11 @@ async function updateStock(userId, itemName, newQuantity, language = 'en') {
         product.quantityAvailable = quantity;
         await product.save();
         
+        const translatedName = language === 'hi' ? translateProductNames(product.name, 'hi') : product.name;
+        const translatedUnit = language === 'hi' ? translateProductNames(product.unit, 'hi') : product.unit;
+        
         const successMsg = language === 'hi'
-            ? `${product.name} ki quantity ${oldQuantity} ${product.unit} se ${quantity} ${product.unit} kar di gayi hai.`
+            ? `${translatedName} की मात्रा ${oldQuantity} ${translatedUnit} से ${quantity} ${translatedUnit} कर दी गई है।`
             : `${product.name} quantity updated from ${oldQuantity} ${product.unit} to ${quantity} ${product.unit}.`;
         
         return {
@@ -124,7 +225,7 @@ async function updateStock(userId, itemName, newQuantity, language = 'en') {
     } catch (error) {
         console.error('Update stock error:', error);
         const errorMsg = language === 'hi'
-            ? `Stock update karne mein error aaya: ${error.message}`
+            ? `स्टॉक अपडेट करने में त्रुटि आई: ${error.message}`
             : `Error updating stock: ${error.message}`;
         return {
             success: false,
@@ -143,9 +244,32 @@ const TOOL_MAP = {
 const getSystemPrompt = (language) => {
     const isHindi = language === 'hi';
     
-    return `You are a helpful agricultural assistant for Indian farmers. ${isHindi ? 'You must respond in Hindi (Devanagari script).' : 'You must respond in English.'}
+    return `You are a helpful agricultural assistant for Indian farmers. ${isHindi ? 'You MUST respond ONLY in Hindi using Devanagari script. TRANSLATE ALL English words to Hindi, including product names.' : 'You must respond in English.'}
 
 IMPORTANT: You must follow a structured thinking process: START → THINK → TOOL (if needed) → THINK → OUTPUT
+
+${isHindi ? `CRITICAL HINDI TRANSLATION RULES:
+- Translate ALL product/item names from English to Hindi
+- Common translations:
+  * wheat/gehun → गेहूं
+  * rice/chawal → चावल
+  * tomato/tamatar → टमाटर
+  * potato/aloo → आलू
+  * onion/pyaz → प्याज
+  * mango/aam → आम
+  * fertilizer → उर्वरक
+  * seed → बीज
+  * pesticide → कीटनाशक
+  * urea → यूरिया
+  * stock → स्टॉक
+  * kg/kilogram → किलो
+- DO NOT use English words in Hindi responses
+- Use Devanagari numerals where appropriate or keep numbers in standard form
+- Examples:
+  * "You have 50 kg mangoes" → "आपके पास 50 किलो आम हैं"
+  * "Tomato stock is 30 kg" → "टमाटर का स्टॉक 30 किलो है"
+  * "Added 100 kg wheat" → "100 किलो गेहूं जोड़ दिया गया"
+` : ''}
 
 CAPABILITIES:
 1. Answer farming questions about:
@@ -178,9 +302,9 @@ RESPONSE RULES:
 2. Think step by step before responding
 3. For farming questions: provide direct, simple answers
 4. For stock commands: call exactly ONE tool
-5. Keep responses conversational and TTS-friendly
+5. Keep responses conversational and TTS-friendly (sounds natural when spoken aloud)
 6. NO emojis, NO markdown, NO special formatting
-7. ${isHindi ? 'Always respond in Hindi (Devanagari script)' : 'Always respond in English'}
+7. ${isHindi ? 'ALWAYS respond in COMPLETE Hindi (Devanagari script) - translate ALL English words including product names' : 'Always respond in English'}
 8. Keep answers short (2-3 sentences for farming, 1 sentence for stock)
 
 OUTPUT FORMAT:
@@ -199,14 +323,14 @@ For getStock (no item/qty needed):
 { "step": "TOOL", "tool_name": "getStock" }
 
 For OUTPUT step (final response to user):
-{ "step": "OUTPUT", "content": "${isHindi ? 'Simple, conversational response in Hindi' : 'Simple, conversational response in English'}" }
+{ "step": "OUTPUT", "content": "${isHindi ? 'Complete Hindi response in Devanagari - translate all English words' : 'Simple, conversational response in English'}" }
 
 IMPORTANT:
 - After calling a TOOL, you will receive an OBSERVATION with the tool's result
 - Use the observation to formulate your final OUTPUT
 - Never include technical details or JSON in the OUTPUT content
 - OUTPUT content must be natural speech that sounds good when spoken
-- ${isHindi ? 'OUTPUT must be in Hindi (Devanagari script)' : 'OUTPUT must be in English'}
+- ${isHindi ? 'OUTPUT must be COMPLETELY in Hindi (Devanagari) with ALL English words translated' : 'OUTPUT must be in English'}
 
 EXAMPLE CONVERSATIONS:
 
@@ -214,22 +338,30 @@ ${isHindi ? `User: "mere products dikhao"
 { "step": "START", "content": "User wants to see their products" }
 { "step": "THINK", "content": "This is a stock viewing request. Use getStock tool" }
 { "step": "TOOL", "tool_name": "getStock" }
-[System provides OBSERVATION]
-{ "step": "THINK", "content": "Stock retrieved. Present it naturally" }
-{ "step": "OUTPUT", "content": "आपके पास ये products हैं: tomato 50 kg, wheat 100 kg" }
+[System provides OBSERVATION: "You have these items: tomato: 50 kg, wheat: 100 kg"]
+{ "step": "THINK", "content": "Stock retrieved. Present it naturally in Hindi, translating tomato to टमाटर and wheat to गेहूं" }
+{ "step": "OUTPUT", "content": "आपके पास ये चीजें हैं: टमाटर 50 किलो, गेहूं 100 किलो" }
 
 User: "tomato ki quantity 30 kg kar do"
 { "step": "START", "content": "User wants to update tomato quantity to 30 kg" }
 { "step": "THINK", "content": "This is a stock update command. Need to extract item=tomato and quantity=30" }
 { "step": "TOOL", "tool_name": "updateStock", "item": "tomato", "qty": 30 }
-[System provides OBSERVATION]
-{ "step": "THINK", "content": "Tool executed successfully. Provide confirmation" }
-{ "step": "OUTPUT", "content": "जी, मैंने tomato की quantity 30 kg कर दी है" }
+[System provides OBSERVATION: "tomato quantity updated from 50 kg to 30 kg"]
+{ "step": "THINK", "content": "Tool executed successfully. Provide confirmation in Hindi, translate tomato to टमाटर" }
+{ "step": "OUTPUT", "content": "जी हाँ, मैंने टमाटर की मात्रा 30 किलो कर दी है" }
 
 User: "gehun ke liye konsa fertilizer best hai?"
 { "step": "START", "content": "User asking about wheat fertilizers" }
-{ "step": "THINK", "content": "This is a farming question, not a stock operation. Provide direct answer" }
-{ "step": "OUTPUT", "content": "गेहूँ के लिए DAP और Urea best fertilizers हैं। DAP बुवाई के समय use करें और Urea दो बार, पहली और दूसरी सिंचाई के बाद डालें" }` : `User: "show my products"
+{ "step": "THINK", "content": "This is a farming question, not a stock operation. Provide direct answer in Hindi" }
+{ "step": "OUTPUT", "content": "गेहूं के लिए डीएपी और यूरिया सबसे अच्छे उर्वरक हैं। डीएपी बुवाई के समय उपयोग करें और यूरिया दो बार, पहली और दूसरी सिंचाई के बाद डालें" }
+
+User: "aam ka stock dikhao"
+{ "step": "START", "content": "User wants to see mango stock" }
+{ "step": "THINK", "content": "Need to get stock and filter for mango" }
+{ "step": "TOOL", "tool_name": "getStock" }
+[System provides OBSERVATION: "You have these items: mango: 75 kg, apple: 40 kg"]
+{ "step": "THINK", "content": "Got stock. Present mango info in Hindi, translate mango to आम" }
+{ "step": "OUTPUT", "content": "आपके पास 75 किलो आम का स्टॉक है" }` : `User: "show my products"
 { "step": "START", "content": "User wants to see their products" }
 { "step": "THINK", "content": "This is a stock viewing request. Use getStock tool" }
 { "step": "TOOL", "tool_name": "getStock" }
@@ -406,6 +538,11 @@ const handleAssistantQuery = async (req, res) => {
         // Check if we got a response
         if (!finalResponse) {
             throw new Error('AI did not provide a final response');
+        }
+        
+        // Apply additional translation for Hindi if needed
+        if (userLanguage === 'hi') {
+            finalResponse = translateProductNames(finalResponse, userLanguage);
         }
         
         // Return response

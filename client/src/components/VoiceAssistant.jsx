@@ -377,7 +377,7 @@ const VoiceAssistant = () => {
                         <div className="flex-1 relative">
                             <input
                                 type="text"
-                                value={inputText || interimTranscript}
+                                value={isListening ? (inputText || interimTranscript) : inputText}
                                 onChange={(e) => setInputText(e.target.value)}
                                 placeholder={
                                     currentLanguage === 'hi'

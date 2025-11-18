@@ -50,6 +50,7 @@ class TextToSpeechService {
 
     /**
      * Get the best available voice for a given language
+     * Enhanced selection for better quality voices
      * @param {string} languageCode - Language code ('hi' or 'en')
      * @returns {Object} Voice object
      */
@@ -58,9 +59,9 @@ class TextToSpeechService {
             this.loadVoices();
         }
 
-        // Language priority mapping
+        // Language priority mapping with quality preferences
         const languagePriority = {
-            'en': ['en-IN', 'en-US', 'en-GB', 'en'],
+            'en': ['en-IN', 'en-GB', 'en-US', 'en'], // Prefer Indian/British for less robotic sound
             'hi': ['hi-IN', 'hi'],
             'bn': ['bn-IN', 'bn-BD', 'bn'],
             'te': ['te-IN', 'te'],
@@ -77,8 +78,22 @@ class TextToSpeechService {
 
         const preferredLangs = languagePriority[languageCode] || ['en-IN', 'en'];
 
-        // Try to find the best matching voice
+        // Try to find the best matching voice with preference for better quality
         for (const lang of preferredLangs) {
+            // First try to find Google or Microsoft voices (usually better quality)
+            const premiumVoice = this.voices.find(v =>
+                v.lang.toLowerCase().startsWith(lang.toLowerCase()) &&
+                (v.name.toLowerCase().includes('google') || 
+                 v.name.toLowerCase().includes('microsoft') ||
+                 v.name.toLowerCase().includes('neural') ||
+                 v.localService === false) // Online voices are usually better
+            );
+            if (premiumVoice) {
+                console.log('🗣️  Selected premium voice:', premiumVoice.name, premiumVoice.lang);
+                return premiumVoice;
+            }
+            
+            // Then try any voice for this language
             const voice = this.voices.find(v =>
                 v.lang.toLowerCase().startsWith(lang.toLowerCase())
             );
@@ -164,9 +179,13 @@ class TextToSpeechService {
                     utterance.lang = languageMap[languageCode] || 'en-IN';
                 }
 
-                // Set speech parameters
-                utterance.rate = options.rate || 0.9; // Slightly slower for better comprehension
-                utterance.pitch = options.pitch || 1;
+                // Set speech parameters - Enhanced settings for better quality
+                // For Hindi, use slower rate and natural pitch
+                // For English, use moderate rate with slightly lower pitch for less robotic sound
+                const isHindiLang = languageCode === 'hi' || utterance.lang.startsWith('hi');
+                
+                utterance.rate = options.rate || (isHindiLang ? 0.85 : 0.88); // Slightly slower for more natural sound
+                utterance.pitch = options.pitch || (isHindiLang ? 1.0 : 0.95); // Slightly lower pitch for English
                 utterance.volume = options.volume || 1;
 
                 // Event handlers

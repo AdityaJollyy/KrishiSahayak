@@ -35,14 +35,28 @@ const useVoiceRecorder = ({
     
     const recognitionRef = useRef(null);
     const finalTranscriptRef = useRef('');
+    const onResultRef = useRef(onResult);
+    const onErrorRef = useRef(onError);
+    const onStartRef = useRef(onStart);
+    const onEndRef = useRef(onEnd);
+
+    // Keep refs updated
+    useEffect(() => {
+        onResultRef.current = onResult;
+        onErrorRef.current = onError;
+        onStartRef.current = onStart;
+        onEndRef.current = onEnd;
+    }, [onResult, onError, onStart, onEnd]);
 
     // Initialize speech recognition on mount
     useEffect(() => {
+        console.log('🔧 Initializing speech recognition with language:', language);
+        
         // Check if webkitSpeechRecognition is available
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         
         if (!SpeechRecognition) {
-            console.error('Speech recognition not supported in this browser');
+            console.error('❌ Speech recognition not supported in this browser');
             setIsSupported(false);
             return;
         }
@@ -56,15 +70,22 @@ const useVoiceRecorder = ({
         recognition.lang = language;
         recognition.maxAlternatives = 1;
 
+        console.log('✅ Speech recognition configured:', {
+            language: recognition.lang,
+            continuous: recognition.continuous,
+            interimResults: recognition.interimResults
+        });
+
         // Event handlers
         recognition.onstart = () => {
-            console.log('🎤 Voice recording started');
+            console.log('🎤 Voice recording started, listening for', language);
             setIsListening(true);
             setError(null);
-            if (onStart) onStart();
+            if (onStartRef.current) onStartRef.current();
         };
 
         recognition.onresult = (event) => {
+            console.log('📢 Speech recognition result event:', event);
             let interimText = '';
             let finalText = '';
 
@@ -72,6 +93,8 @@ const useVoiceRecorder = ({
             for (let i = event.resultIndex; i < event.results.length; i++) {
                 const result = event.results[i];
                 const text = result[0].transcript;
+
+                console.log(`Result ${i}: "${text}", isFinal: ${result.isFinal}, confidence: ${result[0].confidence}`);
 
                 if (result.isFinal) {
                     finalText += text + ' ';
@@ -83,39 +106,48 @@ const useVoiceRecorder = ({
             // Update transcripts
             if (finalText) {
                 finalTranscriptRef.current += finalText;
-                setTranscript(finalTranscriptRef.current.trim());
-                if (onResult) onResult(finalTranscriptRef.current.trim(), 'final');
+                const finalTranscriptText = finalTranscriptRef.current.trim();
+                setTranscript(finalTranscriptText);
+                console.log('🎯 Final transcript:', finalTranscriptText);
+                if (onResultRef.current) onResultRef.current(finalTranscriptText, 'final');
             }
 
             if (interimText) {
-                setInterimTranscript(interimText);
-                if (onResult) onResult(interimText, 'interim');
+                const fullInterimText = finalTranscriptRef.current + interimText;
+                setInterimTranscript(fullInterimText);
+                console.log('📝 Interim transcript:', fullInterimText);
+                if (onResultRef.current) onResultRef.current(fullInterimText, 'interim');
             }
         };
 
         recognition.onerror = (event) => {
-            console.error('Speech recognition error:', event.error);
+            console.error('❌ Speech recognition error:', event.error, event);
             const errorMessage = getErrorMessage(event.error);
             setError(errorMessage);
             setIsListening(false);
-            if (onError) onError(errorMessage);
+            if (onErrorRef.current) onErrorRef.current(errorMessage);
         };
 
         recognition.onend = () => {
-            console.log('🎤 Voice recording ended');
+            console.log('🎤 Voice recording ended, final text:', finalTranscriptRef.current.trim());
             setIsListening(false);
-            if (onEnd) onEnd(finalTranscriptRef.current.trim());
+            if (onEndRef.current) onEndRef.current(finalTranscriptRef.current.trim());
         };
 
         recognitionRef.current = recognition;
 
         // Cleanup
         return () => {
+            console.log('🧹 Cleaning up speech recognition');
             if (recognitionRef.current) {
-                recognitionRef.current.abort();
+                try {
+                    recognitionRef.current.abort();
+                } catch (err) {
+                    console.error('Error aborting recognition:', err);
+                }
             }
         };
-    }, [language, continuous, interimResults, onResult, onError, onStart, onEnd]);
+    }, [language, continuous, interimResults]);
 
     // Helper function to get user-friendly error messages
     const getErrorMessage = (errorCode) => {
@@ -135,37 +167,74 @@ const useVoiceRecorder = ({
 
     // Start recording
     const startListening = useCallback(() => {
+        console.log('🔴 startListening called, isSupported:', isSupported, 'isListening:', isListening);
+        
         if (!isSupported) {
             const msg = 'Speech recognition is not supported in this browser. Please use Chrome.';
+            console.error(msg);
             setError(msg);
-            if (onError) onError(msg);
+            if (onErrorRef.current) onErrorRef.current(msg);
             return;
         }
 
-        if (!isListening && recognitionRef.current) {
-            try {
-                // Reset transcripts
-                finalTranscriptRef.current = '';
-                setTranscript('');
-                setInterimTranscript('');
-                setError(null);
-                
-                recognitionRef.current.start();
-            } catch (err) {
-                console.error('Error starting recognition:', err);
+        if (!recognitionRef.current) {
+            console.error('❌ Recognition ref is null');
+            setError('Speech recognition not initialized');
+            return;
+        }
+
+        if (isListening) {
+            console.warn('⚠️ Already listening, ignoring start request');
+            return;
+        }
+
+        try {
+            // Reset transcripts
+            console.log('🔄 Resetting transcripts');
+            finalTranscriptRef.current = '';
+            setTranscript('');
+            setInterimTranscript('');
+            setError(null);
+            
+            console.log('▶️ Starting speech recognition...');
+            recognitionRef.current.start();
+        } catch (err) {
+            console.error('❌ Error starting recognition:', err);
+            
+            // If already started, try to stop and restart
+            if (err.message && err.message.includes('already started')) {
+                console.log('🔄 Recognition already started, stopping and restarting...');
+                try {
+                    recognitionRef.current.stop();
+                    setTimeout(() => {
+                        finalTranscriptRef.current = '';
+                        setTranscript('');
+                        setInterimTranscript('');
+                        recognitionRef.current.start();
+                    }, 100);
+                } catch (restartErr) {
+                    console.error('❌ Error restarting:', restartErr);
+                    setError('Failed to start recording. Please try again.');
+                }
+            } else {
                 setError('Failed to start recording. Please try again.');
             }
         }
-    }, [isSupported, isListening, onError]);
+    }, [isSupported, isListening]);
 
     // Stop recording
     const stopListening = useCallback(() => {
+        console.log('🛑 stopListening called, isListening:', isListening);
+        
         if (isListening && recognitionRef.current) {
             try {
+                console.log('⏹️ Stopping speech recognition...');
                 recognitionRef.current.stop();
             } catch (err) {
-                console.error('Error stopping recognition:', err);
+                console.error('❌ Error stopping recognition:', err);
             }
+        } else {
+            console.warn('⚠️ Not listening or recognition ref is null');
         }
     }, [isListening]);
 
