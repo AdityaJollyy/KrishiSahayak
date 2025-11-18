@@ -2,6 +2,22 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"
 import { toast } from "react-toastify"
 import axiosInstance from "../../utils/axiosConfig"
 
+// Voice Assistant query (new endpoint)
+export const sendAssistantQuery = createAsyncThunk(
+    "ai/sendAssistantQuery",
+    async (queryData, { rejectWithValue }) => {
+        try {
+            const { data } = await axiosInstance.post("/api/assistant", queryData)
+            return data
+        } catch (error) {
+            const message = error.response && error.response.data.message
+                ? error.response.data.message
+                : error.message
+            return rejectWithValue(message)
+        }
+    }
+)
+
 // Ask AI query
 export const askFarmingQuery = createAsyncThunk(
     "ai/askFarmingQuery",
@@ -234,7 +250,7 @@ const aiSlice = createSlice({
                 state.sttLoading = true
                 state.error = null
             })
-            .addCase(speechToText.fulfilled, (state, action) => {
+            .addCase(speechToText.fulfilled, (state) => {
                 state.sttLoading = false
                 // Handle STT success if needed
             })
@@ -247,7 +263,7 @@ const aiSlice = createSlice({
                 state.ttsLoading = true
                 state.error = null
             })
-            .addCase(textToSpeech.fulfilled, (state, action) => {
+            .addCase(textToSpeech.fulfilled, (state) => {
                 state.ttsLoading = false
                 // Handle TTS success if needed
             })

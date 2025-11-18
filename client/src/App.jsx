@@ -26,7 +26,7 @@ import FarmerProductsPage from "./pages/farmer/ProductsPage";
 import FarmerAddProductPage from "./pages/farmer/AddProductPage";
 import FarmerEditProductPage from "./pages/farmer/EditProductPage";
 import FarmerProfilePage from "./pages/farmer/ProfilePage";
-import FarmerAiAssistantPage from "./pages/farmer/AiAssistantPage";
+import FarmerAiAssistantPage from "./pages/farmer/AiAssistantPageNew";
 
 // Admin Pages
 import AdminDashboardPage from "./pages/admin/DashboardPage";

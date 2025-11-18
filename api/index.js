@@ -10,6 +10,7 @@ const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const locationRoutes = require("./routes/locationRoutes");
+const aiAssistantRoutes = require("./routes/aiAssistantRoutes");
 const connectDB = require("./db/connection");
 
 // Initialize Cloudinary configuration
@@ -39,6 +40,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/location", locationRoutes);
+app.use("/api/assistant", aiAssistantRoutes);
 
 // Start server
 app.listen(PORT, () => {
